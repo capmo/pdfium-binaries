@@ -9,7 +9,6 @@
 
 [![Latest release](https://img.shields.io/github/v/release/bblanchon/pdfium-binaries?display_name=release&label=github)](https://github.com/bblanchon/pdfium-binaries/releases/latest/)
 [![Nuget](https://img.shields.io/nuget/v/bblanchon.PDFium)](https://www.nuget.org/packages/bblanchon.PDFium/)
-[![Conda](https://img.shields.io/conda/v/bblanchon/pdfium-binaries?label=conda)](https://anaconda.org/bblanchon/pdfium-binaries)
 
 
 This project hosts pre-compiled binaries of the [PDFium library](https://pdfium.googlesource.com/pdfium/), an open-source library for PDF manipulation and rendering.
@@ -86,7 +85,7 @@ Here are the download links for latest release:
   </tr>
 
   <tr>
-    <td rowspan="10">Linux</td>
+    <td rowspan="11">Linux</td>
     <td rowspan="7">glibc</td>
     <td>arm</td>
     <td><a href="https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-linux-arm.tgz">pdfium-linux-arm.tgz</a></td>
@@ -124,7 +123,12 @@ Here are the download links for latest release:
   </tr>
 
   <tr>
-    <td rowspan="3">musl</td>
+    <td rowspan="4">musl</td>
+    <td>arm</td>
+    <td><a href="https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-linux-musl-arm.tgz">pdfium-linux-musl-arm.tgz</a></td>
+    <td>not tested yet</td>
+  </tr>
+  <tr>
     <td>arm64</td>
     <td><a href="https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-linux-musl-arm64.tgz">pdfium-linux-musl-arm64.tgz</a></td>
     <td>failing (#192)</td>
@@ -244,6 +248,29 @@ The following NuGet packages are available:
 **HELP WANTED!**  
 I can provide packages for your favorite package manager, but I need help from someone who knows the format. Contact me via [GitHub issues](https://github.com/bblanchon/pdfium-binaries/issues) if you want to help.
 
+### iOS and Mac Catalyst apps on the App Store
+
+The App Store rejects iOS and Mac Catalyst apps that contain standalone `.dylib` files. The iOS device and simulator archives also contain PDFium as `lib/pdfium.framework`. Mac Catalyst archives contain `lib/pdfium.framework.zip`; extract it to get a versioned framework with its symbolic links intact.
+
+The NuGet packages `bblanchon.PDFium.iOS` and `bblanchon.PDFiumV8.iOS` include the framework (zipped for Mac Catalyst) in `runtimes/<rid>/native`, so the .NET SDK automatically embeds, links, and signs it with the app's identity. Both packages require .NET 8 or later and iOS or Mac Catalyst 17.4 or later.
+
+> [!CAUTION] 
+> We recently changed the iOS NuGet packages. They now contain `pdfium.framework` instead of `libpdfium.dylib`. **P/Invoke declarations must load `@rpath/pdfium.framework/pdfium` instead of `pdfium` on iOS and Mac Catalyst**. The standalone `.dylib` remains available in the `.tgz` archives for other consumers.
+
+### Static builds
+
+Our pre-compiled versions of PDFium include only shared/dynamic libraries (`.so`, `.dll`, `.dylib`...), and **we don't plan to add static builds** in the future.
+
+However, our repository comes with a convenience script to run a local build, and this script supports static builds through the `-s` flag. For example, for a Linux ARM64 build, run:
+
+```
+./build.sh -s linux arm64
+```
+
+This script reproduces the build steps used in our GitHub workflows, so it is only tested on operating systems used by GitHub-hosted runners (for example Ubuntu), and **we don't plan to make this script portable**.
+
+Alternatively, you can trigger the reusable workflow `build.yml` with `build_type=static` from your own workflow, or fork this repo and start the `build-one.yml` manually from the Actions tab.
+
 ## Documentation
 
 ### PDFium API documentation
@@ -319,9 +346,19 @@ The following projects use (or recommend using) our PDFium builds:
       <td>Musl and WebAssembly builds</td>
     </tr>
     <tr>
+      <td><img src="https://github.com/kateinoigakukun.png" width="48" height="48" alt="Yuta Saito"></td>
+      <td><a href="https://github.com/kateinoigakukun"><code>@kateinoigakukun</code></a></td>
+      <td>Static builds</td>
+    </tr>
+    <tr>
+      <td><img src="https://github.com/kdpkke.png" width="48" height="48" alt="kdpkke"></td>
+      <td><a href="https://github.com/kateinoigakukun"><code>@kdpkke</code></a></td>
+      <td>framework files for iOS build</td>
+    </tr>
+    <tr>
       <td><img src="https://github.com/mara004.png" width="48" height="48" alt="mara004"></td>
       <td><a href="https://github.com/mara004"><code>@mara004</code></a></td>
-      <td>Conda packages. ppc and mips builds. Constant aid.</td>
+      <td>ppc and mips builds. Constant aid.</td>
     </tr>
     <tr>
       <td><img src="https://github.com/mgiessing.png" width="48" height="48" alt="Marvin Gießing"></td>
