@@ -61,7 +61,6 @@ case "$OS" in
     ;;
 
   win)
-    apply_patch "$PATCHES/win/pdfium.patch"
     apply_patch "$PATCHES/win/build.patch" build
 
     VERSION=${PDFium_VERSION:-0.0.0.0}
@@ -84,6 +83,7 @@ esac
 case "$TARGET_CPU" in
   mipsel|mips64el)
     apply_patch "$PATCHES/mips64el/build.patch" build
+    apply_patch "$PATCHES/mips64el/highway.patch" third_party/highway/src
     ;;
   ppc64)
     apply_patch "$PATCHES/ppc64/pdfium.patch"
